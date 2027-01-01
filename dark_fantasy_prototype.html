@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Dark Fantasy Wanderer</title>
+<style>
+body { margin: 0; background: #1a0a1a; color: #c0a0c0; font-family: Arial, sans-serif; overflow: hidden; }
+canvas { display: block; margin: auto; background: #0a0a0a; touch-action: none; }
+#ui { position: absolute; top: 10px; left: 10px; }
+#controls { position: absolute; bottom: 20px; width: 100%; display: flex; justify-content: space-around; }
+button { padding: 15px 25px; font-size: 18px; background: #3a1a3a; color: #e0c0e0; border: 2px solid #6a3a6a; border-radius: 10px; }
+</style>
+</head>
+<body>
+<canvas id="gameCanvas" width="1080" height="1920"></canvas>
+<div id="ui">
+  <div>Level: <span id="level">1</span> | XP: <span id="xp">0</span>/<span id="xpNext">100</span></div>
+  <div>HP: <span id="hp">100</span>/<span id="maxHp">100</span></div>
+  <div>Abilities: <span id="abilities">None</span></div>
+  <div>Inventory: <span id="inventory">Empty</span></div>
+</div>
+<div id="controls">
+  <button id="moveLeft">←</button>
+  <button id="attack">Attack</button>
+  <button id="moveRight">→</button>
+  <button id="ability">Ability</button>
+</div>
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const levelEl = document.getElementById('level');
+const xpEl = document.getElementById('xp');
+const xpNextEl = document.getElementById('xpNext');
+const hpEl = document.getElementById('hp');
+const maxHpEl = document.getElementById('maxHp');
+const abilitiesEl = document.getElementById('abilities');
+const inventoryEl = document.getElementById('inventory');
+
+let player = {
+  x: 540, y: 960, speed: 5, hp: 100, maxHp: 100, level: 1, xp: 0, xpToNext: 100,
+  strength: 10, abilities: [], inventory: []
+};
+let enemies = [];
+let keys = {};
+
+function spawnEnemy() {
+  enemies.push({
+    x: Math.random() * 1080, y: Math.random() * 1920,
+    hp: 50, type: 'Wraith', color: '#8b0000'
+  });
+}
+
+function updateUI() {
+  levelEl.textContent = player.level;
+  xpEl.textContent = player.xp;
+  xpNextEl.textContent = player.xpToNext;
+  hpEl.textContent = player.hp;
+  maxHpEl.textContent = player.maxHp;
+  abilitiesEl.textContent = player.abilities.join(', ') || 'None';
+  inventoryEl.textContent = player.inventory.join(', ') || 'Empty';
+}
+
+function gainXP(amount) {
+  player.xp += amount;
+  if (player.xp >= player.xpToNext) {
+    player.level++;
+    player.xp = 0;
+    player.xpToNext = Math.floor(player.xpToNext * 1.5);
+    player.maxHp += 15;
+    player.hp = player.maxHp;
+    player.strength += 2;
+    alert('Level Up! You feel the dark essence grow stronger.');
+  }
+  updateUI();
+}
+
+function absorbPower(enemyType) {
+  const powers = ['Shadow Step', 'Soul Drain', 'Rune Blast', 'Blood Pact'];
+  const power = powers[Math.floor(Math.random() * powers.length)];
+  if (!player.abilities.includes(power)) {
+    player.abilities.push(power);
+    alert('You absorbed the essence of the ' + enemyType + '! Gained: ' + power);
+  }
+  updateUI();
+}
+
+function loot(enemyType) {
+  const items = ['Tattered Cloak', 'Rusted Blade', 'Soul Amulet', 'Shadow Ring'];
+  const item = enemyType + "'s " + items[Math.floor(Math.random() * items.length)];
+  player.inventory.push(item);
+  updateUI();
+}
+
+document.getElementById('moveLeft').ontouchstart = () => keys.left = true;
+document.getElementById('moveLeft').ontouchend = () => keys.left = false;
+document.getElementById('moveRight').ontouchstart = () => keys.right = true;
+document.getElementById('moveRight').ontouchend = () => keys.right = false;
+document.getElementById('attack').onclick = () => attack();
+document.getElementById('ability').onclick = () => useAbility();
+
+function attack() {
+  enemies.forEach((e, i) => {
+    const dist = Math.hypot(player.x - e.x, player.y - e.y);
+    if (dist < 100) {
+      e.hp -= player.strength;
+      if (e.hp <= 0) {
+        gainXP(25);
+        absorbPower(e.type);
+        loot(e.type);
+        enemies.splice(i, 1);
+      }
+    }
+  });
+}
+
+function useAbility() {
+  if (player.abilities.length > 0) {
+    alert('You cast ' + player.abilities[0] + '! Enemies are weakened.');
+    enemies.forEach(e => e.hp -= 20);
+  }
+}
+
+function gameLoop() {
+  ctx.fillStyle = '#0a0a0a';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  
+  // Player
+  ctx.fillStyle = '#4a2a4a';
+  ctx.beginPath();
+  ctx.arc(player.x, player.y, 30, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#e0c0e0';
+  ctx.font = '20px Arial';
+  ctx.fillText('You', player.x - 15, player.y + 5);
+  
+  // Enemies
+  enemies.forEach(e => {
+    ctx.fillStyle = e.color;
+    ctx.beginPath();
+    ctx.arc(e.x, e.y, 25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.fillText(e.type, e.x - 20, e.y);
+  });
+  
+  // Movement
+  if (keys.left) player.x = Math.max(30, player.x - player.speed);
+  if (keys.right) player.x = Math.min(1050, player.x + player.speed);
+  
+  if (Math.random() < 0.005) spawnEnemy();
+  
+  requestAnimationFrame(gameLoop);
+}
+
+updateUI();
+spawnEnemy();
+gameLoop();
+</script>
+</body>
+</html>
