@@ -1,15 +1,20 @@
 # Dark Fantasy Wanderer
 
-Mobile game prototype for Samsung S25 Ultra.
+Prototype for Samsung S25 Ultra.
 
-## Files
-- `dark_fantasy_prototype.html` - Playable HTML5 prototype (open in browser)
-- `Game_Design_Document.md` - Full design document
-- `dark-wanderer.apk.b64` - Base64-encoded APK (decode to install)
+## APK Download
+Latest version is stored as base64:
 
-## Installing the APK
-1. Download `dark-wanderer.apk.b64`
-2. Decode it: `base64 -d dark-wanderer.apk.b64 > dark-wanderer.apk`
-3. Transfer the .apk to your phone and install (allow unknown sources).
+**Raw download link:**  
+https://github.com/ichiadrac-beep/dark-fantasy-wanderer/raw/main/dark-wanderer.apk.b64
 
-The APK is a minimal WebView wrapper around the prototype.
+### Decode and install
+```bash
+base64 -d dark-wanderer.apk.b64 > DarkFantasyWanderer.apk
+```
+Then transfer the resulting `.apk` to your phone and install via My Files (enable unknown sources).
+
+## Play without install
+Open `dark_fantasy_prototype.html` or the expanded HTML directly in your browser.
+
+This remains a lightweight prototype. A full game matching the original request is not possible to generate in this environment.
